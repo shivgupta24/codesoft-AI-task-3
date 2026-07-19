@@ -1,0 +1,320 @@
+# Movie Recommendation System
+# No external libraries required
+
+import math
+
+
+# code for Movie database..........
+movies = {
+    "The Matrix": {
+        "genre": "science fiction action technology",
+        "rating": 4.5
+    },
+    "Inception": {
+        "genre": "science fiction thriller dreams",
+        "rating": 4.7
+    },
+    "Interstellar": {
+        "genre": "science fiction space adventure",
+        "rating": 4.8
+    },
+    "Toy Story": {
+        "genre": "animation comedy family",
+        "rating": 4.3
+    },
+    "The Avengers": {
+        "genre": "action superhero adventure",
+        "rating": 4.6
+    },
+    "Titanic": {
+        "genre": "romance drama disaster",
+        "rating": 4.4
+    },
+    "Joker": {
+        "genre": "crime drama thriller",
+        "rating": 4.5
+    }
+}
+
+
+# code for Convert text into vector.......
+def create_vector(text):
+    words = text.lower().split()
+    vector = {}
+
+    for word in words:
+        vector[word] = vector.get(word, 0) + 1
+
+    return vector
+
+
+
+# code for Cosine similarity calculation.......
+def cosine_similarity(v1, v2):
+
+    common = set(v1.keys()) & set(v2.keys())
+
+    dot = sum(v1[x] * v2[x] for x in common)
+
+    mag1 = math.sqrt(sum(v*v for v in v1.values()))
+    mag2 = math.sqrt(sum(v*v for v in v2.values()))
+
+    if mag1 == 0 or mag2 == 0:
+        return 0
+
+    return dot / (mag1 * mag2)
+
+
+
+# code for Create movie vectors.......
+movie_vectors = {}
+
+for movie in movies:
+    movie_vectors[movie] = create_vector(
+        movies[movie]["genre"]
+    )
+
+
+
+# code for Show movies...........
+def show_movies():
+
+    print("\nAvailable Movies")
+    print("----------------")
+
+    for movie in movies:
+        print(
+            movie,
+            "| Genre:",
+            movies[movie]["genre"],
+            "| Rating:",
+            movies[movie]["rating"]
+        )
+
+
+
+# code for Recommend movies.........
+def recommend(movie_name):
+
+    if movie_name not in movies:
+        print("Movie not found!")
+        return
+
+
+    result = []
+
+    for movie in movies:
+
+        if movie != movie_name:
+
+            similarity = cosine_similarity(
+                movie_vectors[movie_name],
+                movie_vectors[movie]
+            )
+
+            # code for Combine similarity with rating..........
+            final_score = (
+                similarity * 0.7
+                +
+                movies[movie]["rating"] / 5 * 0.3
+            )
+
+            result.append(
+                (movie, final_score)
+            )
+
+
+    result.sort(
+        key=lambda x:x[1],
+        reverse=True
+    )
+
+
+    print("\nRecommended Movies:")
+    print("-------------------")
+
+    for movie, score in result[:5]:
+
+        print(
+            movie,
+            "Score:",
+            round(score,2)
+        )
+
+
+
+# code for Search movie...........
+def search_movie():
+
+    keyword=input(
+        "Enter movie name: "
+    ).lower()
+
+    found=False
+
+    for movie in movies:
+
+        if keyword in movie.lower():
+
+            print(
+                movie,
+                "-",
+                movies[movie]["genre"]
+            )
+
+            found=True
+
+
+    if not found:
+        print("No movie found")
+
+
+
+# code for Add new movie.........
+def add_movie():
+
+    name=input(
+        "Enter movie name: "
+    )
+
+    genre=input(
+        "Enter genre: "
+    )
+
+    rating=float(
+        input("Enter rating (1-5): ")
+    )
+
+
+    movies[name]={
+        "genre":genre,
+        "rating":rating
+    }
+
+
+    movie_vectors[name]=create_vector(
+        genre
+    )
+
+
+    print(
+        "Movie added successfully!"
+    )
+
+
+
+# code for User recommendation.........
+def user_profile():
+
+    print("\nCreate User Profile")
+
+    name=input(
+        "Enter your name: "
+    )
+
+    preference=input(
+        "Enter your favorite genres: "
+    )
+
+
+    user_vector=create_vector(
+        preference
+    )
+
+
+    result=[]
+
+
+    for movie in movies:
+
+        score=cosine_similarity(
+            user_vector,
+            movie_vectors[movie]
+        )
+
+        result.append(
+            (movie,score)
+        )
+
+
+    result.sort(
+        key=lambda x:x[1],
+        reverse=True
+    )
+
+
+    print(
+        "\nPersonalized Recommendations for",
+        name
+    )
+
+    for movie,score in result[:5]:
+
+        print(
+            movie,
+            "Match:",
+            round(score,2)
+        )
+
+
+
+# code for Main Menu.........
+while True:
+
+    print("\n===== MOVIE RECOMMENDATION SYSTEM =====")
+    print("1. Show Movies")
+    print("2. Recommend Similar Movies")
+    print("3. Search Movie")
+    print("4. Add New Movie")
+    print("5. Create User Profile")
+    print("6. Exit")
+
+
+    choice=input(
+        "Enter your choice: "
+    )
+
+
+    if choice=="1":
+
+        show_movies()
+
+
+    elif choice=="2":
+
+        movie=input(
+            "Enter movie name: "
+        )
+
+        recommend(movie)
+
+
+    elif choice=="3":
+
+        search_movie()
+
+
+    elif choice=="4":
+
+        add_movie()
+
+
+    elif choice=="5":
+
+        user_profile()
+
+
+    elif choice=="6":
+
+        print(
+            "Thank you for using Recommendation System!"
+        )
+
+        break
+
+
+    else:
+
+        print(
+            "Invalid choice!"
+        )
